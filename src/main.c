@@ -37,7 +37,7 @@ static char *get_command(char *buffer, char *command)
 
     if (command[0] == '/') {
         need_bin_path = 0;
-    } else if (my_strlen(command) >= 2 && command[0] == '.'
+    } else if (my_strlen(command) > 1 && command[0] == '.'
         && command[1] == '/') {
         need_bin_path = 0;
     }
@@ -105,7 +105,7 @@ int loop_terminal(char **env, int value, int input, size_t bufsize)
 {
     char *buffer = NULL;
 
-    while (value == 0) {
+    while (1) {
         if (write(1, "$> ", 3) < 0) {
             free(buffer);
             return 84;
@@ -125,13 +125,13 @@ int loop_terminal(char **env, int value, int input, size_t bufsize)
     return value;
 }
 
-int main(int argc, char **env)
+int main(int argc, char **argv, char **env)
 {
     int value = 0;
     int input = 0;
     size_t bufsize = 0;
 
-    if (argc != 1)
+    if (argc != 1 || !argv)
         return 84;
     value = loop_terminal(env, value, input, bufsize);
     return value;
