@@ -84,7 +84,7 @@ static int print_header(char **array, char **env)
     return manage_process(array, env, pid);
 }
 
-static int call_command(char *buffer, char **env)
+static int call_command(char *buffer, char **env, int code)
 {
     char **array = NULL;
     int value = 0;
@@ -94,6 +94,12 @@ static int call_command(char *buffer, char **env)
     array = str_to_word_array(buffer, ' ');
     if (!array)
         return 84;
+    for (int i = 0; array[i]; i++) {
+        if (my_strcmp(array[i], "$?") == 0) {
+            free(array[i]);
+            array[i] = my_int_to_str(code);
+        }
+    }
     value = print_header(array, env);
     for (int i = 0; array[i]; i++)
         free(array[i]);
@@ -119,10 +125,10 @@ int loop_terminal(char **env, int value, int input, size_t bufsize)
             continue;
         if (my_strcmp(buffer, "exit") == 0)
             break;
-        value = call_command(buffer, env);
+        value = call_command(buffer, env, value);
     }
     free(buffer);
-    return value;
+    return 0;
 }
 
 int main(int argc, char **argv, char **env)
