@@ -19,6 +19,8 @@ SRC 	= 	src/main.c \
 		lib/my_strcpy.c \
 		lib/my_strdup.c \
 		lib/my_strlen.c \
+		lib/my_revstr.c \
+		lib/my_int_to_str.c \
 		lib/str_to_word_array.c
 
 OBJ = 	$(SRC:.c=.o)
