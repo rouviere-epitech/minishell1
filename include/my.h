@@ -15,6 +15,7 @@
     #include <stdint.h>
     #include <sys/types.h>
     #include <sys/wait.h>
+    #define INT_LEN 12
     #define BIN_PATH "/bin/"
 
 int my_put_nbr(int nb);
@@ -26,4 +27,6 @@ char *my_strcpy(char *dest, char const *src);
 char *my_strdup(char *str);
 int my_strlen(char const *str);
 char **str_to_word_array(char *str, char delim);
+char *my_revstr(char *str);
+char *my_int_to_str(int value);
 #endif /* MY */
