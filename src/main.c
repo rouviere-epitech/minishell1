@@ -12,17 +12,17 @@ static int print_signal(int sig)
         return 84;
     if (my_putchar('\n') < 0)
         return 84;
-    return 0;
+    return 128 + sig;
 }
 
 static int check_status(int status)
 {
     int sig = 0;
+    int exit_code = 0;
 
-    if (my_putstr("Status: ") < 0)
-        return 84;
     if (WIFEXITED(status)) {
-        my_putstr("OK\n");
+        exit_code = WEXITSTATUS(status);
+        return exit_code;
     } else if (WIFSIGNALED(status)) {
         sig = WTERMSIG(status);
         return print_signal(sig);
@@ -30,65 +30,109 @@ static int check_status(int status)
     return 0;
 }
 
+static char *get_command(char *buffer, char *command)
+{
+    size_t len = my_strlen(command);
+    int need_bin_path = 1;
+
+    if (command[0] == '/') {
+        need_bin_path = 0;
+    } else if (my_strlen(command) >= 2 && command[0] == '.'
+        && command[1] == '/') {
+        need_bin_path = 0;
+    }
+    if (need_bin_path)
+        len += my_strlen(BIN_PATH);
+    buffer = malloc(sizeof(char) * (len + 1));
+    if (!buffer)
+        return NULL;
+    buffer[0] = '\0';
+    if (need_bin_path)
+        my_strcpy(buffer, BIN_PATH);
+    my_strcat(buffer, command);
+    return buffer;
+}
+
 int manage_process(char **array, char **env, pid_t pid)
 {
     int status = 0;
+    char *buffer = NULL;
 
-    if (my_put_nbr(pid) != 0)
+    buffer = get_command(buffer, array[0]);
+    if (!buffer)
         return 84;
     if (pid == 0) {
-        if (my_putstr("\nChild PID: ") < 0)
-            return 84;
-        if (my_put_nbr(getpid()) != 0)
-            return 84;
-        if (my_putchar('\n') < 0)
-            return 84;
-        execve(array[0], array, env);
+        execve(buffer, array, env);
+        free(buffer);
         exit(84);
     }
-    if (waitpid(pid, &status, 0) == -1)
+    if (waitpid(pid, &status, 0) == -1) {
+        free(buffer);
         return 84;
-    if (my_putstr("Program terminated.\n") < 0)
-        return 84;
+    }
+    free(buffer);
     return check_status(status);
 }
 
 static int print_header(char **array, char **env)
 {
-    int len_array = 0;
     pid_t pid;
 
-    for (int i = 1; array[i]; i++)
-        len_array++;
-    if (my_putstr("Program name: ") < 0)
-        return 84;
-    if (my_putstr(array[0]) < 0)
-        return 84;
-    if (my_putstr("\nNb args: ") < 0)
-        return 84;
-    if (my_put_nbr(len_array) != 0)
-        return 84;
-    if (my_putstr("\nPID: ") < 0)
-        return 84;
     pid = fork();
     if (pid == -1)
         return 84;
     return manage_process(array, env, pid);
 }
 
-static int call_command(int argc, char **argv, char **env)
+static int call_command(char *buffer, char **env)
 {
     char **array = NULL;
+    int value = 0;
 
-    if (argc != 2 || !env)
+    if (!env)
         return 84;
-    array = str_to_word_array(argv[1], ' ');
+    array = str_to_word_array(buffer, ' ');
     if (!array)
         return 84;
-    return print_header(array, env);
+    value = print_header(array, env);
+    for (int i = 0; array[i]; i++)
+        free(array[i]);
+    free(array);
+    return value;
 }
 
-int main(int argc, char **argv, char **env)
+int loop_terminal(char **env, int value, int input, size_t bufsize)
 {
-    return call_command(argc, argv, env);
+    char *buffer = NULL;
+
+    while (value == 0) {
+        if (write(1, "$> ", 3) < 0) {
+            free(buffer);
+            return 84;
+        }
+        input = getline(&buffer, &bufsize, stdin);
+        if (input == -1)
+            break;
+        if (input > 0 && buffer[input - 1] == '\n')
+            buffer[input - 1] = '\0';
+        if (buffer[0] == '\0')
+            continue;
+        if (my_strcmp(buffer, "exit") == 0)
+            break;
+        value = call_command(buffer, env);
+    }
+    free(buffer);
+    return value;
+}
+
+int main(int argc, char **env)
+{
+    int value = 0;
+    int input = 0;
+    size_t bufsize = 0;
+
+    if (argc != 1)
+        return 84;
+    value = loop_terminal(env, value, input, bufsize);
+    return value;
 }
