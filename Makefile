@@ -11,11 +11,20 @@ CC	=	epiclang
 CFLAGS = -W -Wall -Wextra -Iinclude
 
 SRC 	= 	src/main.c \
+		src/cd_command.c \
+		src/change_directory.c \
+		src/dup_env.c \
+		src/fork_process.c \
+		src/get_command_code.c \
+		src/loop_terminal.c \
+		src/my_exec.c \
+		src/update_env.c \
 		lib/my_put_nbr.c \
 		lib/my_putchar.c \
 		lib/my_putstr.c \
 		lib/my_strcat.c \
 		lib/my_strcmp.c \
+		lib/my_strncmp.c \
 		lib/my_strcpy.c \
 		lib/my_strdup.c \
 		lib/my_strlen.c \
