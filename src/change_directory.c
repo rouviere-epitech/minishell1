@@ -14,11 +14,11 @@ static int go_root(char *home, char *new_path, char **env)
     }
     new_path = getcwd(NULL, 0);
     if (new_path) {
-        update_env(env, "OLDPWD", new_path);
+        env = update_env(env, "OLDPWD", new_path);
         free(new_path);
     }
     chdir(home);
-    update_env(env, "PWD", home);
+    env = update_env(env, "PWD", home);
     return 0;
 }
 
@@ -31,11 +31,11 @@ static int go_old_cd(char *old, char *new_path, char **env)
     new_path = getcwd(NULL, 0);
     old = my_strdup(old);
     if (new_path) {
-        update_env(env, "OLDPWD", new_path);
+        env = update_env(env, "OLDPWD", new_path);
         free(new_path);
     }
     chdir(old);
-    update_env(env, "PWD", old);
+    env = update_env(env, "PWD", old);
     free(old);
     return 0;
 }
@@ -58,14 +58,14 @@ static int check_actions(char *new_path, char **env, char **array)
 {
     new_path = getcwd(NULL, 0);
     if (new_path)
-        update_env(env, "OLDPWD", new_path);
+        env = update_env(env, "OLDPWD", new_path);
     if (chdir(array[1]) != 0) {
         return go_path(new_path, array);
     }
     free(new_path);
     new_path = getcwd(NULL, 0);
     if (new_path) {
-        update_env(env, "PWD", new_path);
+        env = update_env(env, "PWD", new_path);
         free(new_path);
     }
     return 0;
