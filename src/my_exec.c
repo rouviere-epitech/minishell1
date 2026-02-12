@@ -45,9 +45,9 @@ int my_exec(char *buffer, char ***env, int code)
     array = str_to_word_array(buffer, ' ');
     if (!array)
         return 84;
-    if (strcmp(array[0], "cd") == 0)
+    if (my_strcmp(array[0], "cd") == 0)
         return cd_command(array, *env, value);
-    if (strcmp(array[0], "setenv") == 0)
+    if (my_strcmp(array[0], "setenv") == 0)
         return modify_env(env, array);
     array = get_command_code(array, code);
     value = fork_process(array, *env);
