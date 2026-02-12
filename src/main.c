@@ -18,7 +18,7 @@ int main(int argc, char **argv, char **env)
     my_env = dup_env(env);
     if (!my_env)
         return 84;
-    value = loop_terminal(my_env, value, input, bufsize);
+    value = loop_terminal(&my_env, value, input, bufsize);
     for (int i = 0; my_env[i]; i++)
         free(my_env[i]);
     free(my_env);
