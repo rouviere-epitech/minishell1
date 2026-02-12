@@ -6,7 +6,7 @@
 */
 #include "my.h"
 
-int loop_terminal(char **env, int value, int input, size_t bufsize)
+int loop_terminal(char ***env, int value, int input, size_t bufsize)
 {
     char *buffer = NULL;
 
