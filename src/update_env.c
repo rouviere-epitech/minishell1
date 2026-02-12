@@ -6,24 +6,80 @@
 */
 #include "my.h"
 
-void update_env(char **env, char *key, char *value)
+static int find_env_index(char **env, char *key)
 {
     int i = 0;
-    char *new_entry = NULL;
     int key_len = my_strlen(key);
-    int total_len = 0;
 
     while (env[i]) {
-        if (my_strncmp(env[i], key, key_len) == 0 && env[i][key_len] == '=') {
-            total_len = key_len + 1 + my_strlen(value) + 1;
-            new_entry = malloc(total_len);
-            my_strcpy(new_entry, key);
-            my_strcat(new_entry, "=");
-            my_strcat(new_entry, value);
-            free(env[i]);
-            env[i] = new_entry;
-            return;
-        }
+        if (my_strncmp(env[i], key, key_len) == 0 && env[i][key_len] == '=')
+            return i;
         i++;
     }
+    return -1;
+}
+
+static char *create_env_entry(char *key, char *value)
+{
+    int total_len = my_strlen(key) + 1 + my_strlen(value) + 1;
+    char *new_entry = malloc(total_len);
+
+    if (!new_entry)
+        return NULL;
+    my_strcpy(new_entry, key);
+    my_strcat(new_entry, "=");
+    my_strcat(new_entry, value);
+    return new_entry;
+}
+
+static char **replace_env_value(char **env, int index, char *key, char *value)
+{
+    char *new_entry = create_env_entry(key, value);
+
+    if (!new_entry)
+        return env;
+    free(env[index]);
+    env[index] = new_entry;
+    return env;
+}
+
+static int count_env(char **env)
+{
+    int count = 0;
+
+    while (env[count])
+        count++;
+    return count;
+}
+
+static char **add_env_entry(char **env, char *key, char *value)
+{
+    int count = count_env(env);
+    char **new_env = malloc(sizeof(char *) * (count + 2));
+    int i = 0;
+
+    if (!new_env)
+        return env;
+    while (i < count) {
+        new_env[i] = env[i];
+        i++;
+    }
+    new_env[i] = create_env_entry(key, value);
+    if (!new_env[i]) {
+        free(new_env);
+        return env;
+    }
+    new_env[i + 1] = NULL;
+    free(env);
+    return new_env;
+}
+
+char **update_env(char **env, char *key, char *value)
+{
+    int index = find_env_index(env, key);
+
+    if (index != -1)
+        return replace_env_value(env, index, key, value);
+    else
+        return add_env_entry(env, key, value);
 }
