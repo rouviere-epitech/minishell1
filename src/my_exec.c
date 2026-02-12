@@ -6,6 +6,18 @@
 */
 #include "my.h"
 
+static int command_not_found(int value, char *buffer)
+{
+    if (value == 84) {
+        if (my_putstr(buffer) < 0)
+            return 84;
+        if (my_putstr(": Command not found.\n") < 0)
+            return 84;
+        value = 1;
+    }
+    return value;
+}
+
 int my_exec(char *buffer, char **env, int code)
 {
     char **array = NULL;
@@ -20,6 +32,7 @@ int my_exec(char *buffer, char **env, int code)
         return cd_command(array, env, value);
     array = get_command_code(array, code);
     value = fork_process(array, env);
+    value = command_not_found(value, array[0]);
     for (int i = 0; array[i]; i++)
         free(array[i]);
     free(array);
