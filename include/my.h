@@ -15,6 +15,7 @@
     #include <stdint.h>
     #include <sys/types.h>
     #include <sys/wait.h>
+    #include <errno.h>
     #define INT_LEN 12
     #define BIN_PATH "/bin/"
 
@@ -29,4 +30,16 @@ int my_strlen(char const *str);
 char **str_to_word_array(char *str, char delim);
 char *my_revstr(char *str);
 char *my_int_to_str(int value);
+int my_strncmp(char *s1, char *s2, int n);
+
+char **dup_env(char **env);
+void update_env(char **env, char *key, char *value);
+int fork_process(char **array, char **env);
+int my_exec(char *buffer, char **env, int code);
+int loop_terminal(char **env, int value, int input, size_t bufsize);
+char **get_command_code(char **array, int code);
+int change_directory(char **array, char **env, char *home, char *old);
+int cd_command(char **array, char **env, int value);
+char **get_command_code(char **array, int code);
+
 #endif /* MY */
