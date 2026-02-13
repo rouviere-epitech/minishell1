@@ -18,6 +18,7 @@ SRC 	= 	src/main.c \
 		src/get_command_code.c \
 		src/loop_terminal.c \
 		src/my_exec.c \
+		src/unsetenv.c \
 		src/update_env.c \
 		lib/my_put_nbr.c \
 		lib/my_putchar.c \
