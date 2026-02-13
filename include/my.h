@@ -41,5 +41,8 @@ char **get_command_code(char **array, int code);
 int change_directory(char **array, char **env, char *home, char *old);
 int cd_command(char **array, char **env, int value);
 char **get_command_code(char **array, int code);
+int find_env_index(char **env, char *key);
+int count_env(char **env);
+int my_unsetenv(char ***env, char **array);
 
 #endif /* MY */
