@@ -6,7 +6,7 @@
 */
 #include "my.h"
 
-static int find_env_index(char **env, char *key)
+int find_env_index(char **env, char *key)
 {
     int i = 0;
     int key_len = my_strlen(key);
@@ -43,7 +43,7 @@ static char **replace_env_value(char **env, int index, char *key, char *value)
     return env;
 }
 
-static int count_env(char **env)
+int count_env(char **env)
 {
     int count = 0;
 
