@@ -27,5 +27,5 @@ int loop_terminal(char ***env, int value, int input, size_t bufsize)
         value = my_exec(buffer, env, value);
     }
     free(buffer);
-    return 0;
+    return value;
 }
