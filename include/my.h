@@ -1,8 +1,8 @@
 /*
 ** EPITECH PROJECT, 2025
-** my_strlen
+** minishell1
 ** File description:
-** Task03 of day04
+** Global includes, constants and function prototypes for mysh
 */
 
 #ifndef MY
@@ -38,11 +38,12 @@ int fork_process(char **array, char **env);
 int my_exec(char *buffer, char ***env, int code);
 int loop_terminal(char ***env, int value, int input, size_t bufsize);
 char **get_command_code(char **array, int code);
-int change_directory(char **array, char **env, char *home, char *old);
-int cd_command(char **array, char **env, int value);
+int change_directory(char **array, char ***env, char *home, char *old);
+int cd_command(char **array, char ***env, int value);
 char **get_command_code(char **array, int code);
 int find_env_index(char **env, char *key);
 int count_env(char **env);
 int my_unsetenv(char ***env, char **array);
+char **init_shell_env(char **env);
 
 #endif /* MY */

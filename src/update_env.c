@@ -1,8 +1,8 @@
 /*
 ** EPITECH PROJECT, 2025
-** main
+** minishell1
 ** File description:
-** just a main to test
+** Environment insert/update helpers
 */
 #include "my.h"
 

@@ -1,0 +1,8 @@
+*.o
+*.a
+*.so
+mysh
+my_segfault
+tester/
+*~
+#*#

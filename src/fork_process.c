@@ -1,16 +1,18 @@
 /*
 ** EPITECH PROJECT, 2025
-** main
+** minishell1
 ** File description:
-** just a main to test
+** Fork, exec and child status handling
 */
 #include "my.h"
 
-static int print_signal(int sig)
+static int print_signal(int sig, int core)
 {
-    if (my_putstr(strsignal(sig)) < 0)
+    if (write(2, strsignal(sig), my_strlen(strsignal(sig))) == -1)
         return 84;
-    if (my_putchar('\n') < 0)
+    if (core && write(2, " (core dumped)", 14) == -1)
+        return 84;
+    if (write(2, "\n", 1) == -1)
         return 84;
     return 128 + sig;
 }
@@ -25,52 +27,113 @@ static int check_status(int status)
         return exit_code;
     } else if (WIFSIGNALED(status)) {
         sig = WTERMSIG(status);
-        return print_signal(sig);
+        return print_signal(sig, WCOREDUMP(status));
     }
     return 0;
 }
 
-static char *get_command(char *buffer, char *command)
+static char *build_full_path(char *dir, char *command)
 {
-    size_t len = my_strlen(command);
-    int need_bin_path = 1;
+    int len = my_strlen(dir) + my_strlen(command) + 2;
+    char *path = malloc(sizeof(char) * len);
 
-    if (command[0] == '/') {
-        need_bin_path = 0;
-    } else if (my_strlen(command) > 1 && command[0] == '.'
-        && command[1] == '/') {
-        need_bin_path = 0;
-    }
-    if (need_bin_path)
-        len += my_strlen(BIN_PATH);
-    buffer = malloc(sizeof(char) * (len + 1));
-    if (!buffer)
+    if (!path)
         return NULL;
-    buffer[0] = '\0';
-    if (need_bin_path)
-        my_strcpy(buffer, BIN_PATH);
-    my_strcat(buffer, command);
-    return buffer;
+    path[0] = '\0';
+    my_strcpy(path, dir);
+    my_strcat(path, "/");
+    my_strcat(path, command);
+    return path;
+}
+
+static void free_paths(char **paths)
+{
+    int i = 0;
+
+    while (paths[i]) {
+        free(paths[i]);
+        i++;
+    }
+    free(paths);
+}
+
+static int exec_path_candidate(char *path, char **array, char **env)
+{
+    char *full_path = build_full_path(path, array[0]);
+
+    if (!full_path)
+        return 0;
+    execve(full_path, array, env);
+    free(full_path);
+    if (errno == ENOENT || errno == ENOTDIR)
+        return 0;
+    return 126;
+}
+
+static int search_path(char **paths, char **array, char **env)
+{
+    int i = 0;
+    int status = 0;
+
+    while (paths[i]) {
+        status = exec_path_candidate(paths[i], array, env);
+        if (status == 126) {
+            free_paths(paths);
+            return 126;
+        }
+        i++;
+    }
+    free_paths(paths);
+    return 127;
+}
+
+static int try_exec_with_path(char **array, char **env)
+{
+    char *path_var = NULL;
+    char **paths = NULL;
+    int i = 0;
+    int len = 4;
+
+    while (env[i]) {
+        if (my_strncmp(env[i], "PATH", len) == 0 && env[i][len] == '=')
+            path_var = env[i] + len + 1;
+        i++;
+    }
+    if (!path_var || path_var[0] == '\0')
+        return 127;
+    paths = str_to_word_array(path_var, ':');
+    if (!paths)
+        return 127;
+    return search_path(paths, array, env);
+}
+
+static int execute_child(char **array, char **env)
+{
+    int i = 0;
+
+    while (array[0][i] && array[0][i] != '/')
+        i++;
+    if (array[0][i] == '/') {
+        execve(array[0], array, env);
+        if (errno == ENOENT || errno == ENOTDIR)
+            return 127;
+        return 126;
+    }
+    return try_exec_with_path(array, env);
 }
 
 int manage_process(char **array, char **env, pid_t pid)
 {
     int status = 0;
-    char *buffer = NULL;
+    int child_status = 0;
 
-    buffer = get_command(buffer, array[0]);
-    if (!buffer)
-        return 84;
     if (pid == 0) {
-        execve(buffer, array, env);
-        free(buffer);
-        exit(84);
+        child_status = execute_child(array, env);
+        exit(child_status);
     }
     if (waitpid(pid, &status, 0) == -1) {
-        free(buffer);
         return 84;
     }
-    free(buffer);
     return check_status(status);
 }
 

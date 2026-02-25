@@ -16,6 +16,7 @@ SRC 	= 	src/main.c \
 		src/dup_env.c \
 		src/fork_process.c \
 		src/get_command_code.c \
+		src/init_shell_env.c \
 		src/loop_terminal.c \
 		src/my_exec.c \
 		src/unsetenv.c \

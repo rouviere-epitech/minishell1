@@ -1,8 +1,8 @@
 /*
 ** EPITECH PROJECT, 2025
-** main
+** minishell1
 ** File description:
-** just a main to test
+** Program entry point and shell lifecycle
 */
 #include "my.h"
 
@@ -18,6 +18,7 @@ int main(int argc, char **argv, char **env)
     my_env = dup_env(env);
     if (!my_env)
         return 84;
+    my_env = init_shell_env(my_env);
     value = loop_terminal(&my_env, value, input, bufsize);
     for (int i = 0; my_env[i]; i++)
         free(my_env[i]);

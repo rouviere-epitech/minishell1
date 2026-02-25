@@ -1,8 +1,8 @@
 /*
 ** EPITECH PROJECT, 2025
-** main
+** minishell1
 ** File description:
-** just a main to test
+** Substitution of $? by previous command exit code
 */
 #include "my.h"
 
