@@ -115,7 +115,7 @@ static int execute_child(char **array, char **env)
         i++;
     if (array[0][i] == '/') {
         execve(array[0], array, env);
-        if (errno == ENOENT || errno == ENOTDIR)
+        if (errno == ENOENT || errno == ENOTDIR || errno == ENOEXEC)
             return 127;
         return 126;
     }

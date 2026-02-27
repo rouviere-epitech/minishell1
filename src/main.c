@@ -23,5 +23,5 @@ int main(int argc, char **argv, char **env)
     for (int i = 0; my_env[i]; i++)
         free(my_env[i]);
     free(my_env);
-    return value;
+    return 0;
 }
