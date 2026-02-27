@@ -21,7 +21,7 @@ static int put_cd_errno(char *path)
         return 84;
     if (put_on_fd(2, strerror(errno)) == 84)
         return 84;
-    if (put_on_fd(2, "\n") == 84)
+    if (put_on_fd(2, ".\n") == 84)
         return 84;
     return 1;
 }
@@ -77,7 +77,7 @@ static int cd_oldpwd(char ***env, char *old)
     char *old_path = NULL;
 
     if (!old) {
-        if (put_on_fd(2, "cd: OLDPWD not set.\n") == 84)
+        if (put_on_fd(2, ": No such file or directory.\n") == 84)
             return 84;
         return 1;
     }
@@ -85,10 +85,6 @@ static int cd_oldpwd(char ***env, char *old)
     if (chdir(old) != 0) {
         free(old_path);
         return put_cd_errno(old);
-    }
-    if (put_on_fd(1, old) == 84 || put_on_fd(1, "\n") == 84) {
-        free(old_path);
-        return 84;
     }
     return update_pwd(env, old_path);
 }

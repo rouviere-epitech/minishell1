@@ -45,5 +45,6 @@ int find_env_index(char **env, char *key);
 int count_env(char **env);
 int my_unsetenv(char ***env, char **array);
 char **init_shell_env(char **env);
+char **remove_env_key(char **env, char *key);
 
 #endif /* MY */
